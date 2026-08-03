@@ -102,3 +102,11 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+
+# Credentials and secrets
+*.session
+*.session-journal
+config.env
+local_config.py
+configs.json
+auth_token.txt
