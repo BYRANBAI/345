@@ -8,19 +8,24 @@ import time
 from userbot.utils import admin_cmd
 import glob
 import os
+import sys
 try:
  import instantmusic , subprocess
 except:
- os.system("pip install instantmusic")
+ subprocess.check_call([sys.executable, "-m", "pip", "install", "instantmusic"])
  
 
 
-os.system("rm -rf *.mp3")
+def remove_mp3_files():
+    for mp3_file in glob.glob("*.mp3"):
+        os.remove(mp3_file)
+
+
+remove_mp3_files()
 
 
 def bruh(name):
-    
-    os.system("instantmusic -q -s "+name)
+    subprocess.call(["instantmusic", "-q", "-s", name])
     
 
 @borg.on(admin_cmd(pattern="song ?(.*)"))
@@ -46,5 +51,4 @@ async def _(event):
                 caption=cmd,
                 reply_to=reply_to_id
             )
-    os.system("rm -rf *.mp3")
-    subprocess.check_output("rm -rf *.mp3",shell=True)
+    remove_mp3_files()

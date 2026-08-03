@@ -63,7 +63,7 @@ def command(**args):
             except:
                 pass
 
-        if allow_sudo:
+        if allow_sudo and Var.SUDO_USERS:
             args["from_users"] = list(Var.SUDO_USERS)
             # Mutually exclusive with outgoing (can only set one of either).
             args["incoming"] = True
@@ -169,11 +169,11 @@ def admin_cmd(pattern=None, **args):
 
     args["outgoing"] = True
     # should this command be available for other users?
-    if allow_sudo:
+    args.pop("allow_sudo", None)
+    if allow_sudo and Var.SUDO_USERS:
         args["from_users"] = list(Var.SUDO_USERS)
         # Mutually exclusive with outgoing (can only set one of either).
         args["incoming"] = True
-        del args["allow_sudo"]
 
     # error handling condition check
     elif "incoming" in args and not args["incoming"]:
