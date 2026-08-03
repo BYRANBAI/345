@@ -15,6 +15,7 @@ import os
 from pySmartDL import SmartDL
 from telethon.tl.types import DocumentAttributeVideo
 from uniborg.util import progress, humanbytes, time_formatter, admin_cmd
+from userbot.helpers import ensure_tmp_dir
 
 
 thumb_image_path = Config.TMP_DOWNLOAD_DIRECTORY + "/thumb_image.jpg"
@@ -29,8 +30,7 @@ async def _(event):
         thumb = thumb_image_path
     await event.edit("⚡️`Rename and upload in progress, please wait!`⚡️")
     input_str = event.pattern_match.group(1)
-    if not os.path.isdir(Config.TMP_DOWNLOAD_DIRECTORY):
-        os.makedirs(Config.TMP_DOWNLOAD_DIRECTORY)
+    ensure_tmp_dir()
     if event.reply_to_msg_id:
         start = datetime.now()
         end = datetime.now()

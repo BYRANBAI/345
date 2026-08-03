@@ -22,6 +22,7 @@ from userbot import CMD_LIST
 import re
 import logging
 import inspect
+import time
 
 def command(**args):
     args["func"] = lambda e: e.via_bot_id is None
@@ -260,7 +261,9 @@ def errors_handler(func):
             pass
     return wrapper
 
-async def progress(current, total, event, start, type_of_ps, file_name=None):
+async def progress(current, total, event, start, type_of_ps, file_name=None,
+                   progress_str="[{0}{1}]\nProgress: {2}%\n",
+                   filled="█", empty="░", segments=20):
     """Generic progress_callback for both
     upload.py and download.py"""
     now = time.time()
@@ -271,9 +274,10 @@ async def progress(current, total, event, start, type_of_ps, file_name=None):
         elapsed_time = round(diff) * 1000
         time_to_completion = round((total - current) / speed) * 1000
         estimated_total_time = elapsed_time + time_to_completion
-        progress_str = "[{0}{1}]\nProgress: {2}%\n".format(
-            ''.join(["█" for i in range(math.floor(percentage / 5))]),
-            ''.join(["░" for i in range(20 - math.floor(percentage / 5))]),
+        done = math.floor(percentage / (100 / segments))
+        progress_str = progress_str.format(
+            filled * done,
+            empty * (segments - done),
             round(percentage, 2))
         tmp = progress_str + \
             "{0} of {1}\nETA: {2}".format(

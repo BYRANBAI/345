@@ -5,11 +5,9 @@ Available Commands:
 .getsticker"""
 from telethon import events
 from io import BytesIO
-from PIL import Image
 import asyncio
 import datetime
 from collections import defaultdict
-import math
 import os
 import requests
 import zipfile
@@ -23,11 +21,12 @@ from telethon.tl.types import (
     InputMediaUploadedDocument,
     InputPeerNotifySettings,
     InputStickerSetID,
-    InputStickerSetShortName,
-    MessageMediaPhoto
+    InputStickerSetShortName
 )
 from userbot.utils import admin_cmd
 from userbot import ALIVE_NAME
+from userbot.helpers import (ensure_tmp_dir, is_message_image, resize_image,
+                            silently_send_message, upload_progress, zipdir)
 
 DEFAULTUSER = str(ALIVE_NAME) if ALIVE_NAME else "No name set yet nibba, check pinned in @XtraTgBot"
 FILLED_UP_DADDY = "Invalid pack selected."
@@ -237,8 +236,7 @@ async def _(event):
     if event.fwd_from:
         return
     input_str = event.pattern_match.group(1)
-    if not os.path.isdir(Config.TMP_DOWNLOAD_DIRECTORY):
-        os.makedirs(Config.TMP_DOWNLOAD_DIRECTORY)
+    ensure_tmp_dir()
     if event.reply_to_msg_id:
         reply_message = await event.get_reply_message()
         # https://gist.github.com/udf/e4e3dbb2e831c8b580d8fddd312714f7
@@ -301,7 +299,7 @@ async def _(event):
             force_document=True,
             allow_cache=False,
             reply_to=event.message.id,
-            progress_callback=progress
+            progress_callback=upload_progress
         )
         try:
             os.remove(directory_name + ".zip")
@@ -331,24 +329,6 @@ def is_it_animated_sticker(message):
         return False
 
 
-def is_message_image(message):
-    if message.media:
-        if isinstance(message.media, MessageMediaPhoto):
-            return True
-        if message.media.document:
-            if message.media.document.mime_type.split("/")[0] == "image":
-                return True
-        return False
-    return False
-
-
-async def silently_send_message(conv, text):
-    await conv.send_message(text)
-    response = await conv.get_response()
-    await conv.mark_read(message=response)
-    return response
-
-
 async def stickerset_exists(conv, setname):
     try:
         await borg(GetStickerSetRequest(InputStickerSetShortName(setname)))
@@ -362,46 +342,8 @@ async def stickerset_exists(conv, setname):
         return False
 
 
-def resize_image(image, save_locaton):
-    """ Copyright Rhyse Simpson:
-        https://github.com/skittles9823/SkittBot/blob/master/tg_bot/modules/stickers.py
-    """
-    im = Image.open(image)
-    maxsize = (512, 512)
-    if (im.width and im.height) < 512:
-        size1 = im.width
-        size2 = im.height
-        if im.width > im.height:
-            scale = 512 / size1
-            size1new = 512
-            size2new = size2 * scale
-        else:
-            scale = 512 / size2
-            size1new = size1 * scale
-            size2new = 512
-        size1new = math.floor(size1new)
-        size2new = math.floor(size2new)
-        sizenew = (size1new, size2new)
-        im = im.resize(sizenew)
-    else:
-        im.thumbnail(maxsize)
-    im.save(save_locaton, "PNG")
-
-
-def progress(current, total):
-    logger.info("Uploaded: {} of {}\nCompleted {}".format(current, total, (current / total) * 100))
-
-
 def find_instance(items, class_or_tuple):
     for item in items:
         if isinstance(item, class_or_tuple):
             return item
     return None
-
-
-def zipdir(path, ziph):
-    # ziph is zipfile handle
-    for root, dirs, files in os.walk(path):
-        for file in files:
-            ziph.write(os.path.join(root, file))
-            os.remove(os.path.join(root, file))

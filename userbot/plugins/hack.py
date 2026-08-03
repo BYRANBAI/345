@@ -7,7 +7,7 @@ Available Commands:
 
 from telethon import events
 
-import asyncio
+from userbot.helpers import edit_animation
 
 
 
@@ -21,9 +21,7 @@ async def _(event):
 
         return
 
-    animation_interval = 2
 
-    animation_ttl = range(0, 11)
 
     input_str = event.pattern_match.group(1)
 
@@ -46,8 +44,4 @@ async def _(event):
             "`Targeted Account Hacked...\n\nPay 69$ To` @A_Dark_Princ3 `Or send nudes of female Homo Sapiens To Remove This Hack`"
         ]
 
-        for i in animation_ttl:
-
-            await asyncio.sleep(animation_interval)
-
-            await event.edit(animation_chars[i % 11])
+        await edit_animation(event, animation_chars, interval=2, ttl=11)

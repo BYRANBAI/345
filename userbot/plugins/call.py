@@ -12,7 +12,7 @@ Available Commands:
 
 from telethon import events
 
-import asyncio
+from userbot.helpers import edit_animation
 
 
 
@@ -26,9 +26,7 @@ async def _(event):
 
         return
 
-    animation_interval = 3
 
-    animation_ttl = range(0, 18)
 
     input_str = event.pattern_match.group(1)
 
@@ -58,8 +56,4 @@ async def _(event):
             "`Private Call Disconnected.`"
         ]
 
-        for i in animation_ttl:
-
-            await asyncio.sleep(animation_interval)
-
-            await event.edit(animation_chars[i % 18])
+        await edit_animation(event, animation_chars, interval=3, ttl=18)

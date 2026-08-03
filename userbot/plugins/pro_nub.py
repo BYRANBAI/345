@@ -9,9 +9,9 @@
 
 from telethon import events
 
-import asyncio
 
 from userbot.utils import admin_cmd
+from userbot.helpers import edit_animation
 
 
 
@@ -25,10 +25,8 @@ async def _(event):
 
         return
 
-    animation_interval = 0.5
     
 
-    animation_ttl = range(0, 9)
 
     input_str = event.pattern_match.group(1)
 
@@ -48,11 +46,7 @@ async def _(event):
             "EvErYbOdY iZ BiGGeSt NoOoB uNtiL YoU aRriVe 😈"
         ]
 
-        for i in animation_ttl:
-
-
-            await event.edit(animation_chars[i % 9])
-            await asyncio.sleep(animation_interval)
+        await edit_animation(event, animation_chars, interval=0.5, ttl=9)
             
 @borg.on(admin_cmd("(.*)"))
 
@@ -62,10 +56,8 @@ async def _(event):
 
         return
 
-    animation_interval = 0.5
     
 
-    animation_ttl = range(0, 9)
 
     input_str = event.pattern_match.group(1)
 
@@ -85,11 +77,7 @@ async def _(event):
             "EvErYbOdY iZ BiGGeSt NoOoB uNtiL i aRriVe 😈"
         ]
 
-        for i in animation_ttl:
-
-
-            await event.edit(animation_chars[i % 9])
-            await asyncio.sleep(animation_interval) 
+        await edit_animation(event, animation_chars, interval=0.5, ttl=9)
             
 @borg.on(admin_cmd("(.*)"))
 
@@ -99,10 +87,8 @@ async def _(event):
 
         return
 
-    animation_interval = 0.5
     
 
-    animation_ttl = range(0, 8)
 
     input_str = event.pattern_match.group(1)
 
@@ -121,11 +107,7 @@ async def _(event):
             "EvErYbOdY iZ PeRu uNtiL YoU aRriVe 😈"
         ]
 
-        for i in animation_ttl:
-
-
-            await event.edit(animation_chars[i % 8])
-            await asyncio.sleep(animation_interval)  
+        await edit_animation(event, animation_chars, interval=0.5, ttl=8)
             
 @borg.on(admin_cmd("(.*)"))
 
@@ -135,10 +117,8 @@ async def _(event):
 
         return
 
-    animation_interval = 0.5
     
 
-    animation_ttl = range(0, 8)
 
     input_str = event.pattern_match.group(1)
 
@@ -157,8 +137,4 @@ async def _(event):
             "EvErYbOdY iZ PeRu uNtiL i aRriVe 😈"
         ]
 
-        for i in animation_ttl:
-
-
-            await event.edit(animation_chars[i % 8])
-            await asyncio.sleep(animation_interval)                                
+        await edit_animation(event, animation_chars, interval=0.5, ttl=8)
