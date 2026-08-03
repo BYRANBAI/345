@@ -1,5 +1,10 @@
+import logging
+
 from sqlalchemy import Column, UnicodeText, LargeBinary, Numeric, String
+
 from userbot.plugins.sql_helper import SESSION, BASE
+
+LOGGER = logging.getLogger(__name__)
 
 
 class Filters(BASE):
@@ -33,8 +38,10 @@ Filters.__table__.create(checkfirst=True)
 def get_filter(chat_id, keyword):
     try:
         return SESSION.query(Filters).get((str(chat_id), keyword))
-    except:
-        return None
+    except Exception:
+        SESSION.rollback()
+        LOGGER.exception("Failed to query Filters for chat_id %s keyword %s", chat_id, keyword)
+        raise
     finally:
         SESSION.close()
 
@@ -42,8 +49,10 @@ def get_filter(chat_id, keyword):
 def get_all_filters(chat_id):
     try:
         return SESSION.query(Filters).filter(Filters.chat_id == str(chat_id)).all()
-    except:
-        return None
+    except Exception:
+        SESSION.rollback()
+        LOGGER.exception("Failed to query all Filters for chat_id %s", chat_id)
+        raise
     finally:
         SESSION.close()
 

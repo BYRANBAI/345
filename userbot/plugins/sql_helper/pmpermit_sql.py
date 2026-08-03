@@ -1,5 +1,11 @@
+import logging
+
 from sqlalchemy import Column, String
+from sqlalchemy.orm.exc import NoResultFound
+
 from userbot.plugins.sql_helper import SESSION, BASE
+
+LOGGER = logging.getLogger(__name__)
 
 
 class PMPermit(BASE):
@@ -18,8 +24,12 @@ PMPermit.__table__.create(checkfirst=True)
 def is_approved(chat_id):
     try:
         return SESSION.query(PMPermit).filter(PMPermit.chat_id == str(chat_id)).one()
-    except:
+    except NoResultFound:
         return None
+    except Exception:
+        SESSION.rollback()
+        LOGGER.exception("Failed to query PMPermit for chat_id %s", chat_id)
+        raise
     finally:
         SESSION.close()
 

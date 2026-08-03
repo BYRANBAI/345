@@ -1,5 +1,10 @@
+import logging
+
 from sqlalchemy import Column, UnicodeText, LargeBinary, Numeric
+
 from userbot.plugins.sql_helper import SESSION, BASE
+
+LOGGER = logging.getLogger(__name__)
 
 
 class Snips(BASE):
@@ -30,8 +35,10 @@ Snips.__table__.create(checkfirst=True)
 def get_snips(keyword):
     try:
         return SESSION.query(Snips).get(keyword)
-    except:
-        return None
+    except Exception:
+        SESSION.rollback()
+        LOGGER.exception("Failed to query Snips for keyword %s", keyword)
+        raise
     finally:
         SESSION.close()
 
@@ -39,8 +46,10 @@ def get_snips(keyword):
 def get_all_snips():
     try:
         return SESSION.query(Snips).all()
-    except:
-        return None
+    except Exception:
+        SESSION.rollback()
+        LOGGER.exception("Failed to query all Snips")
+        raise
     finally:
         SESSION.close()
 
