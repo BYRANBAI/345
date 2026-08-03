@@ -1,9 +1,13 @@
+import logging
+
 try:
     from userbot.plugins.sql_helper import SESSION, BASE
 except ImportError:
     raise Exception("Hello!")
 
 from sqlalchemy import Column, String, UnicodeText
+
+LOGGER = logging.getLogger(__name__)
 
 
 class GMute(BASE):
@@ -20,8 +24,10 @@ GMute.__table__.create(checkfirst=True)
 def is_gmuted(sender_id):
     try:
         return SESSION.query(GMute).all()
-    except:
-        return None
+    except Exception:
+        SESSION.rollback()
+        LOGGER.exception("Failed to query GMute")
+        raise
     finally:
         SESSION.close()
 

@@ -23,6 +23,8 @@ import re
 import logging
 import inspect
 
+LOGGER = logging.getLogger(__name__)
+
 def command(**args):
     args["func"] = lambda e: e.via_bot_id is None
 
@@ -58,7 +60,7 @@ def command(**args):
 
                 try:
                     CMD_LIST[file_test].append(cmd)
-                except:
+                except KeyError:
                     CMD_LIST.update({file_test: [cmd]})
             except:
                 pass
@@ -70,7 +72,7 @@ def command(**args):
         del allow_sudo
         try:
             del args["allow_sudo"]
-        except:
+        except KeyError:
             pass
 
         if "allow_edited_updates" in args:
@@ -82,7 +84,7 @@ def command(**args):
             bot.add_event_handler(func, events.NewMessage(**args))
             try:
                 LOAD_PLUG[file_test].append(func)
-            except:
+            except KeyError:
                 LOAD_PLUG.update({file_test: [func]})
             return func
 
@@ -135,15 +137,15 @@ def remove_plugin(shortname):
                 bot.remove_event_handler(i)
             del LOAD_PLUG[shortname]
 
-        except:
+        except KeyError:
             name = f"userbot.plugins.{shortname}"
 
             for i in reversed(range(len(bot._event_builders))):
                 ev, cb = bot._event_builders[i]
                 if cb.__module__ == name:
                     del bot._event_builders[i]
-    except:
-        raise ValueError
+    except Exception as e:
+        raise ValueError(f"Could not remove plugin {shortname}") from e
 
 def admin_cmd(pattern=None, **args):
     args["func"] = lambda e: e.via_bot_id is None
@@ -164,7 +166,7 @@ def admin_cmd(pattern=None, **args):
             cmd = "." + pattern
             try:
                 CMD_LIST[file_test].append(cmd)
-            except:
+            except KeyError:
                 CMD_LIST.update({file_test: [cmd]})
 
     args["outgoing"] = True
@@ -233,7 +235,7 @@ def register(**args):
 
             try:
                 CMD_LIST[file_test].append(cmd)
-            except:
+            except KeyError:
                 CMD_LIST.update({file_test: [cmd]})
         except:
             pass
@@ -244,7 +246,7 @@ def register(**args):
         bot.add_event_handler(func, events.NewMessage(**args))
         try:
             LOAD_PLUG[file_test].append(func)
-        except Exception as e:
+        except KeyError:
             LOAD_PLUG.update({file_test: [func]})
 
         return func
@@ -257,7 +259,7 @@ def errors_handler(func):
         try:
             return await func(event)
         except Exception:
-            pass
+            LOGGER.exception("Unhandled exception in event handler %s", func.__name__)
     return wrapper
 
 async def progress(current, total, event, start, type_of_ps, file_name=None):
