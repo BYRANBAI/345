@@ -8,6 +8,7 @@ from datetime import datetime
 from hachoir.metadata import extractMetadata
 from hachoir.parser import createParser
 from userbot.utils import admin_cmd, progress
+from userbot.helpers import ensure_tmp_dir
 
 
 FF_MPEG_DOWN_LOAD_MEDIA_PATH = "uniborg.media.ffmpeg"
@@ -18,8 +19,7 @@ async def ff_mpeg_trim_cmd(event):
     if event.fwd_from:
         return
     if not os.path.exists(FF_MPEG_DOWN_LOAD_MEDIA_PATH):
-        if not os.path.isdir(Config.TMP_DOWNLOAD_DIRECTORY):
-            os.makedirs(Config.TMP_DOWNLOAD_DIRECTORY)
+        ensure_tmp_dir()
         if event.reply_to_msg_id:
             start = datetime.now()
             reply_message = await event.get_reply_message()

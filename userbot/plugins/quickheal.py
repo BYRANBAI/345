@@ -7,7 +7,7 @@ Available Commands:
 
 from telethon import events
 
-import asyncio
+from userbot.helpers import edit_animation
 
 
 
@@ -21,9 +21,7 @@ async def _(event):
 
         return
 
-    animation_interval = 5
 
-    animation_ttl = range(0, 11)
 
     input_str = event.pattern_match.group(1)
 
@@ -46,11 +44,7 @@ async def _(event):
             "`Quick Heal Total Security Checkup\n\n\nSubscription: Pru User\nValid Until: 31/12/2099\n\nTask: 01 of 01 Files Scanned...\n\nReault: No Virus Found...`"
         ]
 
-        for i in animation_ttl:
-
-            await asyncio.sleep(animation_interval)
-
-            await event.edit(animation_chars[i % 11])
+        await edit_animation(event, animation_chars, interval=5, ttl=11)
 
 @borg.on(events.NewMessage(pattern=r"\.(.*)", outgoing=True))
 
@@ -60,9 +54,7 @@ async def _(event):
 
         return
 
-    animation_interval = 0.1
 
-    animation_ttl = range(0, 11)
 
     input_str = event.pattern_match.group(1)
 
@@ -85,11 +77,7 @@ async def _(event):
             "`Quick Heal Total Security Checkup\n\n\nSubscription: Pru User\nValid Until: 31/12/2099\n\nTask: 01 of 01 Files Scanned...\n\nReault: No Virus Found...`"
         ]
 
-        for i in animation_ttl:
-
-            await asyncio.sleep(animation_interval)
-
-            await event.edit(animation_chars[i % 11])
+        await edit_animation(event, animation_chars, interval=0.1, ttl=11)
 
 
 @borg.on(events.NewMessage(pattern=r"\.(.*)", outgoing=True))
@@ -100,9 +88,7 @@ async def _(event):
 
         return
 
-    animation_interval = 5
 
-    animation_ttl = range(0, 11)
 
     input_str = event.pattern_match.group(1)
 
@@ -125,8 +111,4 @@ async def _(event):
             "`Quick Heal Total Security Checkup\n\n\nSubscription: Pru User\nValid Until: 31/12/2099\n\nTask: 01 of 01 Files Scanned...\n\nReault:⚠️Virus Found⚠️\nMore Info: Torzan, Spyware, Adware`"
         ]
 
-        for i in animation_ttl:
-
-            await asyncio.sleep(animation_interval)
-
-            await event.edit(animation_chars[i % 11])
+        await edit_animation(event, animation_chars, interval=5, ttl=11)

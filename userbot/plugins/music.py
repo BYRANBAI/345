@@ -4,7 +4,7 @@ Available Commands:
 
 from telethon import events
 
-import asyncio
+from userbot.helpers import edit_animation
 
 
 
@@ -18,9 +18,7 @@ async def _(event):
 
         return
 
-    animation_interval = 1.5
 
-    animation_ttl = range(0, 11)
 
     input_str = event.pattern_match.group(1)
 
@@ -42,8 +40,4 @@ async def _(event):
             "⬤⬤◯ 80% ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀`✖️`\n\n⠀⠀⠀⠀⠀[cee jay Music Player](tg://user?id=689811472)\n\n⠀⠀⠀⠀**Now Playing:Kamasutra BGM**\n\n**00:10** ▰▰▰▰▰▰▰▰▰▰ **00:10**\n\n⠀⠀⠀⠀⠀`🔂` `⏮️` `⏪️` `⏺️` `⏩️` `⏭️`\n\n**⠀Next Song:** __I Am Sexy And I Know It.__\n\n⠀⠀⠀⠀**⠀Device: Nokia 1100**"
         ]
 
-        for i in animation_ttl:
-
-            await asyncio.sleep(animation_interval)
-
-            await event.edit(animation_chars[i % 11])
+        await edit_animation(event, animation_chars, interval=1.5, ttl=11)

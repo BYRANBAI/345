@@ -13,6 +13,7 @@ import time
 from datetime import datetime
 from telethon.tl.types import DocumentAttributeVideo
 from uniborg.util import progress, humanbytes, time_formatter, admin_cmd
+from userbot.helpers import ensure_tmp_dir, is_message_image, silently_send_message
 import datetime
 from collections import defaultdict
 import math
@@ -27,8 +28,7 @@ DocumentAttributeSticker,
 InputMediaUploadedDocument,
 InputPeerNotifySettings,
 InputStickerSetID,
-InputStickerSetShortName,
-MessageMediaPhoto
+InputStickerSetShortName
 )
 
 
@@ -76,8 +76,7 @@ async def _(event):
             if os.path.exists(thumb_image_path):
                 thumb = thumb_image_path
             input_str = event.pattern_match.group(1)
-            if not os.path.isdir(Config.TMP_DOWNLOAD_DIRECTORY):
-                os.makedirs(Config.TMP_DOWNLOAD_DIRECTORY)
+            ensure_tmp_dir()
             if event.reply_to_msg_id:
                 file_name = "meme.png"
                 reply_message = await event.get_reply_message()
@@ -124,20 +123,3 @@ async def _(event):
             return
           else: 
                await borg.send_file(event.chat_id, response.media)
-
-def is_message_image(message):
-    if message.media:
-        if isinstance(message.media, MessageMediaPhoto):
-            return True
-        if message.media.document:
-            if message.media.document.mime_type.split("/")[0] == "image":
-                return True
-        return False
-    return False
-    
-async def silently_send_message(conv, text):
-    await conv.send_message(text)
-    response = await conv.get_response()
-    await conv.mark_read(message=response)
-    return response
-    
